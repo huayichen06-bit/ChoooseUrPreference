@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二选一gogogo</title>
+    <style>
+        /* ===== 设计系统：极简柔和配色 ===== */
+        :root {
+            --bg: #FFFFFF;
+            --text: #2E2926;
+            --text-soft: #6B625C;
+            --accent: #40AA4A;
+            --accent-soft: #E8F5E9;
+            --surface: #F5F3F2;
+            --surface-hover: #EDEAE8;
+            --border: #E5E1DE;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 10px;
+            --shadow-soft: 0 4px 24px rgba(46, 41, 38, 0.06);
+            --shadow-card: 0 8px 32px rgba(46, 41, 38, 0.08);
+            --font-display: 'Google Sans', 'Geist', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --font-body: 'Geist', 'Google Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 32px 20px 80px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 背景几何装饰 */
+        .bg-shape {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bg-shape-1 {
+            width: 420px;
+            height: 420px;
+            background: #C8E6C9;
+            top: -120px;
+            right: -80px;
+        }
+        .bg-shape-2 {
+            width: 360px;
+            height: 360px;
+            background: #FFF3E0;
+            bottom: -100px;
+            left: -60px;
+        }
+        .bg-shape-3 {
+            width: 200px;
+            height: 200px;
+            background: #E8F5E9;
+            top: 40%;
+            left: 15%;
+            opacity: 0.25;
+        }
+
+        /* ===== 布局容器 ===== */
+        .app {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 640px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ===== 顶部品牌区 ===== */
+        .brand {
+            text-align: center;
+            padding: 8px 0 4px;
+        }
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-soft);
+            margin-bottom: 16px;
+        }
+        .brand-mark .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+        .brand h1 {
+            font-family: var(--font-display);
+            font-size: clamp(26px, 6vw, 34px);
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            color: var(--text);
+        }
+        .brand p {
+            margin-top: 8px;
+            font-size: 14px;
+            color: var(--text-soft);
+            max-width: 440px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ===== 通用卡片 ===== */
+        .card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        /* ===== 输入面板 ===== */
+        .panel-input {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .field-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        .field-hint {
+            font-size: 12px;
+            color: var(--text-soft);
+            font-weight: 400;
+        }
+        .input-area {
+            width: 100%;
+            min-height: 180px;
+            padding: 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            font-family: var(--font-body);
+            font-size: 15px;
+            color: var(--text);
+            background: var(--surface);
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+            line-height: 1.8;
+        }
+        .input-area:focus {
+            border-color: var(--accent);
+            background: var(--bg);
+        }
+        .input-area::placeholder {
+            color: #B0A8A2;
+            font-size: 14px;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* ===== 按钮 ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 999px;
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #FFFFFF;
+            box-shadow: 0 2px 12px rgba(64, 170, 74, 0.25);
+        }
+        .btn-primary:hover {
+            background: #389644;
+            box-shadow: 0 4px 18px rgba(64, 170, 74, 0.35);
+        }
+        .btn-primary:disabled {
+            background: #C8D8C9;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-soft);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover {
+            background: var(--surface);
+            border-color: #D0CAC6;
+        }
+        .btn-ghost:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .count-badge {
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-left: auto;
+        }
+
+        /* ===== 比赛面板 ===== */
+        .panel-match {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .panel-match.active {
+            display: flex;
+        }
+
+        .round-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .round-label {
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-soft);
+        }
+        .round-progress {
+            font-family: var(--font-display);
+            font-size: 13px;
+            color: var(--text-soft);
+        }
+        .round-progress strong {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .versus-label {
+            text-align: center;
+            font-family: var(--font-display);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-soft);
+            position: relative;
+            padding: 2px 0;
+        }
+        .versus-label::before,
+        .versus-label::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: calc(50% - 40px);
+            height: 1px;
+            background: var(--border);
+        }
+        .versus-label::before { left: 0; }
+        .versus-label::after { right: 0; }
+
+        .matchup {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-card {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 88px;
+            padding: 24px 20px 20px;
+            background: var(--surface);
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            font-family: var(--font-display);
+            font-size: clamp(16px, 2.8vw, 19px);
+            font-weight: 500;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            word-break: break-word;
+            line-height: 1.4;
+            position: relative;
+            overflow: hidden;
+        }
+        .option-card:hover {
+            background: var(--surface-hover);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-card);
+        }
+        .option-card:active {
+            transform: scale(0.985);
+        }
+        .option-card.selected {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .option-card .option-text {
+            display: block;
+            max-width: 100%;
+            word-break: break-word;
+        }
+
+        /* 角色标签 */
+        .role-tag {
+            position: absolute;
+            top: 10px;
+            left: 14px;
+            font-family: var(--font-display);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-soft);
+            background: var(--bg);
+            padding: 2px 9px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            line-height: 1.5;
+        }
+        #option-a .role-tag {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+        #option-b .role-tag {
+            color: var(--text-soft);
+            background: var(--bg);
+        }
+
+        /* ===== 冠军面板 ===== */
+        .panel-champion {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 14px;
+            padding: 40px 24px;
+        }
+        .panel-champion.active {
+            display: flex;
+        }
+        .champion-crown {
+            font-size: 48px;
+            line-height: 1;
+        }
+        .champion-label {
+            font-family: var(--font-display);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+        .champion-name {
+            font-family: var(--font-display);
+            font-size: clamp(24px, 5.5vw, 32px);
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            line-height: 1.3;
+            word-break: break-word;
+            max-width: 100%;
+        }
+        .champion-meta {
+            font-size: 13px;
+            color: var(--text-soft);
+        }
+        .champion-path {
+            width: 100%;
+            margin-top: 4px;
+            text-align: left;
+        }
+        .champion-path summary {
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-soft);
+            cursor: pointer;
+            padding: 8px 0;
+            list-style: none;
+        }
+        .champion-path summary::-webkit-details-marker {
+            display: none;
+        }
+        .champion-path summary::before {
+            content: '→ ';
+            color: var(--accent);
+        }
+        .path-list {
+            list-style: none;
+            padding: 8px 0 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-soft);
+        }
+        .path-list li {
+            position: relative;
+            padding-left: 14px;
+        }
+        .path-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.7em;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0.5;
+        }
+
+        /* ===== 底部操作栏 ===== */
+        .bottom-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .champion-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 4px;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 480px) {
+            body {
+                padding: 20px 14px 60px;
+            }
+            .card {
+                padding: 20px 16px;
+                border-radius: var(--radius-md);
+            }
+            .option-card {
+                min-height: 76px;
+                padding: 22px 16px 16px;
+            }
+            .btn {
+                padding: 10px 18px;
+                font-size: 13px;
+            }
+            .role-tag {
+                top: 8px;
+                left: 10px;
+                font-size: 10px;
+                padding: 1px 7px;
+            }
+        }
+
+        /* 减少动态效果偏好 */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+    <div class="bg-shape bg-shape-3"></div>
+
+    <div class="app">
+        <!-- 品牌头部 -->
+        <header class="brand">
+            <div class="brand-mark">
+                <span class="dot"></span>
+                擂台赛
+            </div>
+            <h1>最后站着的人</h1>
+            <p>随机选出一位擂主，其余人依次挑战。赢的人继续守擂，输的人淘汰。所有挑战者都上场后，最后站在擂台上的就是冠军。</p>
+        </header>
+
+        <!-- 输入面板 -->
+        <section class="card panel-input" id="panel-input">
+            <div class="field-label">
+                <span>参赛列表</span>
+                <span class="field-hint">每行一个 / 或用逗号分隔</span>
+            </div>
+            <textarea
+                class="input-area"
+                id="input-list"
+                placeholder="例如：&#10;稻香&#10;晴天&#10;七里香&#10;夜曲&#10;以父之名&#10;…&#10;&#10;也可以粘贴：稻香, 晴天, 七里香, 夜曲"
+            ></textarea>
+            <div class="row">
+                <button class="btn btn-primary" id="btn-start" disabled>
+                    开始擂台赛
+                </button>
+                <button class="btn btn-ghost btn-sm" id="btn-sample">
+                    填充示例
+                </button>
+                <span class="count-badge" id="count-badge">0 项</span>
+            </div>
+        </section>
+
+        <!-- 比赛面板 -->
+        <section class="card panel-match" id="panel-match">
+            <div class="round-header">
+                <span class="round-label" id="round-label">擂台赛</span>
+                <span class="round-progress" id="round-progress"></span>
+            </div>
+
+            <div class="versus-label">VS</div>
+
+            <div class="matchup" id="matchup">
+                <div class="option-card" id="option-a" data-side="a">
+                    <span class="role-tag">擂主</span>
+                    <span class="option-text"></span>
+                </div>
+                <div class="option-card" id="option-b" data-side="b">
+                    <span class="role-tag">挑战者</span>
+                    <span class="option-text"></span>
+                </div>
+            </div>
+
+            <div class="bottom-actions">
+                <button class="btn btn-ghost btn-sm" id="btn-undo" disabled>
+                    ← 上一步
+                </button>
+                <button class="btn btn-ghost btn-sm" id="btn-abandon">
+                    重新开始
+                </button>
+            </div>
+        </section>
+
+        <!-- 冠军面板 -->
+        <section class="card panel-champion" id="panel-champion">
+            <div class="champion-crown">🏆</div>
+            <div class="champion-label">Champion</div>
+            <div class="champion-name" id="champion-name"></div>
+            <div class="champion-meta" id="champion-meta"></div>
+
+            <details class="champion-path">
+                <summary>查看击败记录</summary>
+                <ul class="path-list" id="champion-path-list"></ul>
+            </details>
+
+            <div class="champion-actions">
+                <button class="btn btn-primary" id="btn-again">
+                    再来一次
+                </button>
+                <button class="btn btn-ghost btn-sm" id="btn-undo-final">
+                    撤销最后一场
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ===== 状态 =====
+            const state = {
+                allItems: [],       // 原始输入列表
+                champion: null,     // 当前擂主
+                challengers: [],    // 挑战者队列（剩余未上场的人）
+                history: [],        // 历史记录：{ champion, challenger, winner }
+                matchIndex: 0,      // 已进行的挑战场次
+            };
+
+            let isPicking = false;  // 防止连点
+
+            // ===== DOM 引用 =====
+            const el = {
+                panelInput: document.getElementById('panel-input'),
+                panelMatch: document.getElementById('panel-match'),
+                panelChampion: document.getElementById('panel-champion'),
+                inputList: document.getElementById('input-list'),
+                countBadge: document.getElementById('count-badge'),
+                btnStart: document.getElementById('btn-start'),
+                btnSample: document.getElementById('btn-sample'),
+                roundLabel: document.getElementById('round-label'),
+                roundProgress: document.getElementById('round-progress'),
+                optionA: document.getElementById('option-a'),
+                optionB: document.getElementById('option-b'),
+                btnUndo: document.getElementById('btn-undo'),
+                btnAbandon: document.getElementById('btn-abandon'),
+                championName: document.getElementById('champion-name'),
+                championMeta: document.getElementById('champion-meta'),
+                championPathList: document.getElementById('champion-path-list'),
+                btnAgain: document.getElementById('btn-again'),
+                btnUndoFinal: document.getElementById('btn-undo-final')
+            };
+
+            // ===== 工具函数 =====
+
+            /** 解析输入文本为去重后的列表 */
+            function parseInput(text) {
+                const tokens = text
+                    .split(/[\n\r]+/)
+                    .flatMap(line => line.split(/[,，;；]/))
+                    .map(s => s.trim())
+                    .filter(s => s.length > 0);
+
+                const seen = new Set();
+                const unique = [];
+                for (const t of tokens) {
+                    if (!seen.has(t)) {
+                        seen.add(t);
+                        unique.push(t);
+                    }
+                }
+                return unique;
+            }
+
+            /** Fisher–Yates 洗牌 */
+            function shuffle(arr) {
+                const a = arr.slice();
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            /** 安全设置卡片文字 */
+            function setOptionText(cardEl, text) {
+                cardEl.querySelector('.option-text').textContent = text;
+            }
+
+            // ===== 渲染 =====
+
+            function showPanel(name) {
+                el.panelInput.style.display = name === 'input' ? 'flex' : 'none';
+                el.panelMatch.classList.toggle('active', name === 'match');
+                el.panelChampion.classList.toggle('active', name === 'champion');
+            }
+
+            function updateInputUI() {
+                const items = parseInput(el.inputList.value);
+                el.countBadge.textContent = `${items.length} 项`;
+                el.btnStart.disabled = items.length < 2;
+            }
+
+            function renderMatch() {
+                // 没有挑战者了 → 冠军产生
+                if (state.challengers.length === 0) {
+                    renderChampion();
+                    return;
+                }
+
+                const total = state.allItems.length - 1;
+                const current = state.matchIndex + 1;
+
+                el.roundLabel.textContent = '擂台赛';
+                el.roundProgress.innerHTML = `<strong>${current}</strong> / ${total} 场挑战`;
+
+                setOptionText(el.optionA, state.champion);
+                setOptionText(el.optionB, state.challengers[0]);
+
+                el.optionA.classList.remove('selected');
+                el.optionB.classList.remove('selected');
+
+                el.btnUndo.disabled = state.history.length === 0;
+            }
+
+            function renderChampion() {
+                const champ = state.champion;
+                el.championName.textContent = champ;
+
+                // 统计冠军的胜利记录
+                const wins = state.history.filter(h => h.winner === champ);
+                el.championMeta.textContent = `全场 ${state.matchIndex} 场对决 · 冠军 ${wins.length} 场胜利`;
+
+                // 击败记录
+                el.championPathList.innerHTML = '';
+                wins.forEach((h, i) => {
+                    const opponent = h.winner === h.champion ? h.challenger : h.champion;
+                    const li = document.createElement('li');
+                    li.textContent = `第 ${i + 1} 胜：击败「${opponent}」`;
+                    el.championPathList.appendChild(li);
+                });
+
+                showPanel('champion');
+            }
+
+            // ===== 游戏流程 =====
+
+            function startTournament() {
+                const items = parseInput(el.inputList.value);
+                if (items.length < 2) return;
+
+                const shuffled = shuffle(items);
+
+                state.allItems = items;
+                state.champion = shuffled[0];
+                state.challengers = shuffled.slice(1);
+                state.history = [];
+                state.matchIndex = 0;
+                isPicking = false;
+
+                showPanel('match');
+                renderMatch();
+            }
+
+            function pickOption(side) {
+                if (isPicking) return;
+                if (state.challengers.length === 0) return;
+
+                isPicking = true;
+
+                const challenger = state.challengers[0];
+                const winner = side === 'a' ? state.champion : challenger;
+
+                // 记录历史
+                state.history.push({
+                    champion: state.champion,
+                    challenger: challenger,
+                    winner: winner
+                });
+
+                // 如果挑战者赢了，成为新擂主
+                if (winner === challenger) {
+                    state.champion = challenger;
+                }
+
+                state.challengers.shift();
+                state.matchIndex += 1;
+
+                // 视觉反馈
+                el.optionA.classList.remove('selected');
+                el.optionB.classList.remove('selected');
+                (side === 'a' ? el.optionA : el.optionB).classList.add('selected');
+
+                setTimeout(() => {
+                    isPicking = false;
+                    if (state.challengers.length === 0) {
+                        renderChampion();
+                    } else {
+                        renderMatch();
+                    }
+                }, 180);
+            }
+
+            function undo() {
+                if (state.history.length === 0) return;
+
+                const last = state.history.pop();
+                state.champion = last.champion;
+                state.challengers.unshift(last.challenger);
+                state.matchIndex -= 1;
+                isPicking = false;
+
+                renderMatch();
+            }
+
+            function abandon() {
+                if (!confirm('确定要放弃当前擂台赛并重新开始吗？')) return;
+                state.champion = null;
+                state.challengers = [];
+                state.history = [];
+                state.matchIndex = 0;
+                isPicking = false;
+                showPanel('input');
+                updateInputUI();
+            }
+
+            function resetToInput() {
+                state.champion = null;
+                state.challengers = [];
+                state.history = [];
+                state.matchIndex = 0;
+                isPicking = false;
+                showPanel('input');
+                updateInputUI();
+            }
+
+            // ===== 事件绑定 =====
+
+            el.inputList.addEventListener('input', updateInputUI);
+
+            el.btnStart.addEventListener('click', startTournament);
+
+            el.btnSample.addEventListener('click', () => {
+                el.inputList.value = `稻香\n晴天\n七里香\n夜曲\n以父之名\n青花瓷\n简单爱\n东风破\n双截棍\n告白气球\n安静\n回到过去\n龙卷风\n星晴\n可爱女人\n完美主义`;
+                updateInputUI();
+            });
+
+            el.optionA.addEventListener('click', () => pickOption('a'));
+            el.optionB.addEventListener('click', () => pickOption('b'));
+
+            el.btnUndo.addEventListener('click', undo);
+            el.btnAbandon.addEventListener('click', abandon);
+            el.btnAgain.addEventListener('click', resetToInput);
+
+            // 冠军面板：撤销最后一场，回到比赛
+            el.btnUndoFinal.addEventListener('click', () => {
+                if (state.history.length === 0) return;
+                showPanel('match');
+                undo();
+            });
+
+            // 键盘支持：← 或 A 选擂主，→ 或 D 选挑战者
+            document.addEventListener('keydown', (e) => {
+                if (!el.panelMatch.classList.contains('active')) return;
+                if (isPicking) return;
+                if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
+                    e.preventDefault();
+                    pickOption('a');
+                } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
+                    e.preventDefault();
+                    pickOption('b');
+                }
+            });
+
+            // ===== 初始化 =====
+            updateInputUI();
+            showPanel('input');
+        })();
+    </script>
+</body>
+</html>
